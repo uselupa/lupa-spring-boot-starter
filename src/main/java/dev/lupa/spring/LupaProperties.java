@@ -21,6 +21,8 @@ public class LupaProperties {
     private String agentJar;
     /** Extra names whose values are never shown. Used only when the starter loads the agent itself. */
     private List<String> mask = new ArrayList<>();
+    /** Keep request and response bodies, masked, with the stored requests. Off until it is switched on. */
+    private Capture capture = new Capture();
     /** Port of the agent's local control endpoint. Used only when the starter loads the agent itself. */
     private int port = 7070;
 
@@ -36,6 +38,15 @@ public class LupaProperties {
     public void setAgentJar(String agentJar) { this.agentJar = agentJar; }
     public List<String> getMask() { return mask; }
     public void setMask(List<String> mask) { this.mask = mask; }
+    public Capture getCapture() { return capture; }
+    public void setCapture(Capture capture) { this.capture = capture; }
+
+    public static class Capture {
+        private boolean bodies;
+        public boolean isBodies() { return bodies; }
+        public void setBodies(boolean bodies) { this.bodies = bodies; }
+    }
+
     public int getPort() { return port; }
     public void setPort(int port) { this.port = port; }
 }

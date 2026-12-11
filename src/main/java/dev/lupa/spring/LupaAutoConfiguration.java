@@ -21,6 +21,22 @@ public class LupaAutoConfiguration {
         return new Connector(properties, environment);
     }
 
+    /** Adds the filter that keeps bodies, only in a servlet web application and only when asked for. */
+    @org.springframework.context.annotation.Configuration(proxyBeanMethods = false)
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication(type = org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication.Type.SERVLET)
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnClass(name = {"jakarta.servlet.Filter", "org.springframework.web.util.ContentCachingRequestWrapper"})
+    @ConditionalOnProperty(prefix = "lupa.capture", name = "bodies", havingValue = "true")
+    static class Bodies {
+        @Bean
+        org.springframework.boot.web.servlet.FilterRegistrationBean<LupaBodyFilter> lupaBodyFilter() {
+            org.springframework.boot.web.servlet.FilterRegistrationBean<LupaBodyFilter> registration =
+                    new org.springframework.boot.web.servlet.FilterRegistrationBean<>(new LupaBodyFilter());
+            registration.setOrder(org.springframework.core.Ordered.HIGHEST_PRECEDENCE + 10);
+            registration.setName("lupaBodyFilter");
+            return registration;
+        }
+    }
+
     /** Runs after startup and off the main thread, so it can neither slow nor stop the application. */
     public static class Connector implements ApplicationListener<ApplicationReadyEvent> {
 
