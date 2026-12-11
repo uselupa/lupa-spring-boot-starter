@@ -1,4 +1,24 @@
-# Lupa — Spring Boot starter
+<p align="center">
+  <a href="https://github.com/uselupa/lupa">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/uselupa/lupa/main/docs/brand/lupa-wordmark-dark.svg">
+      <img alt="Lupa" src="https://raw.githubusercontent.com/uselupa/lupa/main/docs/brand/lupa-wordmark-light.svg" height="56">
+    </picture>
+  </a>
+</p>
+
+<h1 align="center">Lupa — Spring Boot starter</h1>
+
+<p align="center">
+  <a href="https://github.com/uselupa/lupa-spring-boot-starter/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/uselupa/lupa-spring-boot-starter/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-FF6B4A?style=flat-square"></a>
+  <img alt="Version 0.26.1" src="https://img.shields.io/badge/version-0.26.1-1C0F23?style=flat-square">
+  <a href="https://github.com/uselupa/lupa"><img alt="Part of Lupa" src="https://img.shields.io/badge/part%20of-Lupa-FFC857?style=flat-square"></a>
+</p>
+
+<p align="center"><i>Part of <a href="https://github.com/uselupa/lupa"><b>Lupa</b></a> — watch any line of a running program. No redeploy. No restart.</i></p>
+
+---
 
 Connects a Spring Boot 3 application to a Lupa server from its own configuration. The agent jar travels inside the starter, so an application needs one dependency and no extra file. Artifact: `dev.lupa:lupa-spring-boot-starter:0.26.1`.
 
@@ -7,3 +27,13 @@ Build (needs `dev.lupa:lupa-agent` and its dependency `lupa-protocol` installed 
     mvn -B verify
 
 Part of [Lupa](https://github.com/uselupa/lupa).
+
+---
+
+<p align="center">
+  <a href="https://github.com/uselupa/lupa">Lupa</a> ·
+  <a href="https://github.com/uselupa/.github/blob/main/CONTRIBUTING.md">Contributing</a> ·
+  <a href="https://github.com/uselupa/.github/blob/main/SECURITY.md">Security</a> ·
+  <a href="https://github.com/uselupa/.github/blob/main/CODE_OF_CONDUCT.md">Code of conduct</a> ·
+  <a href="LICENSE">Apache 2.0</a>
+</p>
