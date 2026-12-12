@@ -20,7 +20,7 @@
 
 ---
 
-Connects a Spring Boot 3 application to a Lupa server from its own configuration. It fetches the agent jar from that server at start-up, so an application needs one dependency and no extra file, and the agent always matches the server. Artifact: `io.github.uselupa:lupa-spring-boot-starter:0.39.1` on Maven Central.
+Connects a Spring Boot 3 application to a Lupa server from its own configuration. It fetches the agent jar from that server at start-up, so an application needs one dependency and no extra file, and the agent always matches the server. Artifact: `io.github.uselupa:lupa-spring-boot-starter:0.39.2` on Maven Central.
 
 Build (the starter has no Lupa dependency, so nothing needs to be installed first):
 
