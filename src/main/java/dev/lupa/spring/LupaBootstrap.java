@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 /**
  * Brings the Lupa agent into this JVM, if it is not here yet, and connects it to a Lupa server.
@@ -21,8 +22,13 @@ public final class LupaBootstrap {
     private LupaBootstrap() {
     }
 
-    /** Answers one sentence for the log. Never throws: the application must not suffer from this. */
+    /** Answers one sentence for the log. Never throws: the application must not suffer from this. Warnings go to standard error. */
     public static String start(String server, String app, String key, String agentJar, List<String> mask, int port) {
+        return start(server, app, key, agentJar, mask, port, warning -> System.err.println("Lupa warning: " + warning));
+    }
+
+    /** As above; a warning, such as fetching the agent over plain http, is handed to {@code warn} instead. */
+    public static String start(String server, String app, String key, String agentJar, List<String> mask, int port, Consumer<String> warn) {
         try {
             if (server == null || server.isBlank()) {
                 return "Lupa is off: lupa.server is not set";
@@ -30,6 +36,10 @@ public final class LupaBootstrap {
             if (System.getProperty("lupa.agent") == null) {
                 String fetchProblem = "";
                 if (agentJar == null || agentJar.isBlank()) {
+                    String warning = plainHttpWarning(server);
+                    if (warning != null) {
+                        warn.accept(warning);
+                    }
                     try {
                         agentJar = fetched(server, key);
                     } catch (java.io.IOException failure) {
@@ -50,6 +60,35 @@ public final class LupaBootstrap {
         } catch (Throwable failure) {
             return "Lupa is off: " + failure;
         }
+    }
+
+    /**
+     * A warning when the agent would be fetched over plain http from another machine, where anyone on the
+     * way could swap it for their own code, which then runs in this JVM. Null for https, and for a server on
+     * this machine (localhost, 127.x.x.x, ::1). Looks at the written address only; no name is looked up.
+     */
+    static String plainHttpWarning(String server) {
+        if (server == null) {
+            return null;
+        }
+        java.net.URI uri;
+        try {
+            uri = new java.net.URI(server.trim());
+        } catch (java.net.URISyntaxException unreadable) {
+            return null;
+        }
+        String host = uri.getHost();
+        if (!"http".equalsIgnoreCase(uri.getScheme()) || host == null) {
+            return null;
+        }
+        String name = host.toLowerCase(java.util.Locale.ROOT);
+        boolean here = name.equals("localhost") || name.matches("127(\\.\\d{1,3}){3}")
+                || name.equals("[::1]") || name.equals("::1") || name.equals("[0:0:0:0:0:0:0:1]");
+        if (here) {
+            return null;
+        }
+        return "the agent is fetched from " + host + " over plain http, so anyone between this machine and the server could"
+                + " replace it with code that then runs in this application. Use an https:// address for lupa.server.";
     }
 
     /** The agent as the Lupa server carries it, copied to a file of its own. The starter holds no copy, so it always matches the server. */

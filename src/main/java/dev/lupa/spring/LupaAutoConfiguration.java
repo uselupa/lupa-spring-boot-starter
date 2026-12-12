@@ -54,7 +54,8 @@ public class LupaAutoConfiguration {
             String app = properties.getApp() != null && !properties.getApp().isBlank()
                     ? properties.getApp() : environment.getProperty("spring.application.name", "app");
             Thread worker = new Thread(() -> LOG.info(LupaBootstrap.start(properties.getServer(), app,
-                    properties.getKey(), properties.getAgentJar(), properties.getMask(), properties.getPort())),
+                    properties.getKey(), properties.getAgentJar(), properties.getMask(), properties.getPort(),
+                    warning -> LOG.warn("Lupa: " + warning))),
                     "lupa-starter");
             worker.setDaemon(true);
             worker.start();
