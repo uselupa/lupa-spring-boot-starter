@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>Two ways in. If the application was started with {@code -javaagent:lupa-agent.jar}, the agent
  * is already here and only needs the server address. Otherwise the agent is loaded into the running
- * JVM, from the path given or else from the copy that travels inside the starter's own jar; that
+ * JVM, from the path given or else from the Lupa server, which carries the one agent; that
  * needs a full JDK, not a JRE.
  */
 public final class LupaBootstrap {
@@ -28,11 +28,16 @@ public final class LupaBootstrap {
                 return "Lupa is off: lupa.server is not set";
             }
             if (System.getProperty("lupa.agent") == null) {
+                String fetchProblem = "";
                 if (agentJar == null || agentJar.isBlank()) {
-                    agentJar = bundled();
+                    try {
+                        agentJar = fetched(server, key);
+                    } catch (java.io.IOException failure) {
+                        fetchProblem = " (the agent could not be fetched from the server: " + failure.getMessage() + ")";
+                    }
                 }
-                if (agentJar == null) {
-                    return "Lupa is off: start the application with -javaagent:/path/to/lupa-agent.jar, or set lupa.agent-jar";
+                if (agentJar == null || agentJar.isBlank()) {
+                    return "Lupa is off: start the application with -javaagent:/path/to/lupa-agent.jar, or set lupa.agent-jar" + fetchProblem;
                 }
                 String problem = load(agentJar.trim(), mask, port);
                 if (problem != null) {
@@ -47,17 +52,25 @@ public final class LupaBootstrap {
         }
     }
 
-    /** The agent that travels inside the starter's jar, copied to a file of its own; null if there is none. */
-    private static String bundled() throws java.io.IOException {
-        try (java.io.InputStream in = LupaBootstrap.class.getResourceAsStream("/META-INF/lupa/lupa-agent.jar")) {
-            if (in == null) {
-                return null;
-            }
-            java.nio.file.Path copy = java.nio.file.Files.createTempFile("lupa-agent-", ".jar");
-            copy.toFile().deleteOnExit();
-            java.nio.file.Files.copy(in, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            return copy.toString();
+    /** The agent as the Lupa server carries it, copied to a file of its own. The starter holds no copy, so it always matches the server. */
+    private static String fetched(String server, String key) throws java.io.IOException {
+        java.net.URL url = new java.net.URL(server.trim().replaceAll("/+$", "") + "/agent/lupa-agent.jar");
+        java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+        connection.setConnectTimeout(5000);
+        connection.setReadTimeout(20000);
+        if (key != null && !key.isBlank()) {
+            connection.setRequestProperty("X-Lupa-Agent-Key", key);
         }
+        int status = connection.getResponseCode();
+        if (status != 200) {
+            throw new java.io.IOException("it answered " + status);
+        }
+        java.nio.file.Path copy = java.nio.file.Files.createTempFile("lupa-agent-", ".jar");
+        copy.toFile().deleteOnExit();
+        try (java.io.InputStream in = connection.getInputStream()) {
+            java.nio.file.Files.copy(in, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+        return copy.toString();
     }
 
     /** Loads the agent into this JVM with a short-lived helper process. Answers null when it worked. */

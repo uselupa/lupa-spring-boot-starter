@@ -39,34 +39,4 @@
     </dependency>
   </dependencies>
 
-  <build>
-    <plugins>
-      <!-- The agent travels inside the starter, so an application needs one dependency and no file. -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-dependency-plugin</artifactId>
-        <version>3.6.1</version>
-        <executions>
-          <execution>
-            <id>bundle-agent</id>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>copy</goal>
-            </goals>
-            <configuration>
-              <artifactItems>
-                <artifactItem>
-                  <groupId>dev.lupa</groupId>
-                  <artifactId>lupa-agent</artifactId>
-                  <version>${project.version}</version>
-                  <outputDirectory>${project.build.outputDirectory}/META-INF/lupa</outputDirectory>
-                  <destFileName>lupa-agent.jar</destFileName>
-                </artifactItem>
-              </artifactItems>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
 </project>
