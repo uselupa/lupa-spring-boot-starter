@@ -31,7 +31,9 @@ public final class LupaBootstrap {
     public static String start(String server, String app, String key, String agentJar, List<String> mask, int port, Consumer<String> warn) {
         try {
             if (server == null || server.isBlank()) {
-                return "Lupa is off: lupa.server is not set";
+                return System.getProperty("lupa.agent") != null
+                        ? "Lupa: the agent was started with -javaagent and keeps the settings given there; lupa.server is not set"
+                        : "Lupa is off: lupa.server is not set";
             }
             if (System.getProperty("lupa.agent") == null) {
                 String fetchProblem = "";

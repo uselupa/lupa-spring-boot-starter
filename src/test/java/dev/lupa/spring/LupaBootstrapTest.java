@@ -114,6 +114,19 @@ class LupaBootstrapTest {
     }
 
     @Test
+    void anAgentFromTheCommandLineIsNotCalledOff() {
+        assertEquals("Lupa is off: lupa.server is not set", LupaBootstrap.start(null, "orders", null, null, null, 0));
+        System.setProperty("lupa.agent", "ready");
+        try {
+            String said = LupaBootstrap.start(null, "orders", null, null, null, 0);
+            assertFalse(said.contains("off"), said);
+            assertTrue(said.contains("-javaagent"), said);
+        } finally {
+            System.clearProperty("lupa.agent");
+        }
+    }
+
+    @Test
     void aMissingAgentFileIsNamed() {
         String said = LupaBootstrap.start("http://127.0.0.1:1", "app", null, "/no/such/lupa-agent.jar", List.of(), 7070);
         assertEquals("Lupa is off: there is no file /no/such/lupa-agent.jar", said);
